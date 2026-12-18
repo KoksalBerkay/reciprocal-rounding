@@ -1,0 +1,12 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'ReciprocalRounding.rn_neighbors' depends on axioms: [propext, Quot.sound]
+'ReciprocalRounding.rn_half_even' depends on axioms: [propext]
+'ReciprocalRounding.rn_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReciprocalRounding.smallGrid' does not depend on any axioms
+'ReciprocalRounding.fourDivisorsArithmetic' does not depend on any axioms
+'ReciprocalRounding.binaryPolynomialArithmetic' does not depend on any axioms
+'ReciprocalRounding.lowerGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReciprocalRounding.upperGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReciprocalRounding.lowerGridCounters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReciprocalRounding.upperGridCounters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReciprocalRounding.floorWithCorrection' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,222 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The error frequency of division by a rounded reciprocal},pdfauthor={K\"oksal Berkay Denkta\c{s}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\RN}{RN}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\E}{\mathbb E}
+\title[Division by a rounded reciprocal]{The error frequency of division by a rounded reciprocal}
+\author{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\subjclass[2020]{65G50, 11K38, 68W30}
+\keywords{Floating-point division, reciprocal multiplication, ties to even, discrepancy}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+I prove a 2004 conjecture of Brisebarre, Muller and Raina: with independent uniform binary significands, division by a rounded reciprocal disagrees with correctly rounded division with limiting probability \(13/48\). The proof controls two different rounding phases rather than assuming they are independent. It gives a quantitative convergence bound and extends to every fixed radix. An exact finite-precision count based on Euclidean floor sums also identifies the seven normalized divisor significands for which the two procedures always agree at binary32 precision, in the unbounded-exponent model. These statements exclude overflow, subnormals, and nonuniform input distributions.
+\end{abstract}
+\maketitle
+
+\section{The conjecture and the model}
+Replacing a division by a multiplication with a precomputed reciprocal is attractive, but a rounded reciprocal can carry an error into the final multiplication. Brisebarre, Muller and Raina asked how often this happens in the simplest uniform model \cite[Conjecture~1]{BMR04}. Their December 2003 supplement \cite[pp.~5--6]{BMRsup} sketched a proof based on the average reciprocal error and spacing of rounding breakpoints. The missing step is to justify these averages for the discrete, dependent rounding phases. Their paper also asked which fixed divisors permit the multiplication alone to work for every dividend. Related work of Hanrot, Rivat, Tenenbaum and Zimmermann \cite{HRTZ03} uses exponential sums to count floating-point reciprocals whose rounded product is one. Brisebarre, Muller and Picot \cite{BMP24} study worst-case errors in ulps for operations involving rounded functions or constants. Here the quantity of interest is the frequency of disagreement at a variable quotient.
+
+Fix an integer radix \(b\ge2\), precision \(p\ge2\) including the leading digit, and \(N=b^{p-1}\). Take \(X,Y\) independently uniform on the \( (b-1)N\) integers from \(N\) to \(bN-1\), and set \(x=X/N,\ y=Y/N\). Floating-point rounding is round-to-nearest with ties to even, at precision \(p\) and with unbounded exponents. At a tie, even refers to the integer significand (also for odd radices). Compare
+\[
+  \RN(x/y)\qquad\text{and}\qquad \RN(x\,\RN(1/y)).
+\]
+Write \(\mathcal E_b(N)\) for their disagreement probability. The probability is taken over these ordered pairs.
+
+\begin{theorem}\label{thm:main}
+For every fixed \(b\ge2\),
+\[
+ \mathcal E_b(N)=C_b+O_b(N^{-1/2}),
+\]\[
+ C_b=\frac{7b^2/12-3b/4-7/12+1/(24b)-b\log(b/2)}{(b-1)^2}.
+\]
+Here \(\log\) is the natural logarithm. In particular \(C_2=13/48\).
+\end{theorem}
+
+For the proof, in units of the output spacing, the probability of crossing a rounding boundary is governed by the distance between the two operands, capped at one. I use exponential-sum estimates first to average the rounding errors at the quotient and then to average the absolute reciprocal error. A finite floor-sum computation in Section~4 extends the known list of safe divisors to precision 24.
+
+\section{From floating point to two integer phases}
+Write \(\operatorname{rn}\) for ties-to-even rounding on the integers, and put
+\[
+ A(Y)=\frac{bN^2}{Y},\qquad J=\operatorname{rn}(A(Y)),\qquad
+ \delta=J-A(Y).
+\]
+The rounded reciprocal is \(J/(bN)\), since \(1/y\in(1/b,1]\). If \(X<Y\) put \(c=b\); if \(X>Y\) put \(c=1\). Away from a change of binade, the two integer rounding operands are
+\[
+ U=\frac{cNX}{Y},\qquad V=\frac{cJX}{bN},\qquad
+ V-U=\frac{c}{b}\,x\,\delta.
+\]
+For example, in radix two at precision four, take \(N=8, X=12, Y=9\). Then \(J=14\), \(U=96/9\) and \(V=10.5\). Rounding gives \(11\) and \(10\), respectively, so the returned quotients are \(11/8\) and \(10/8\).
+
+The operands of the real floating-point roundings differ by at most \(b/(2bN)=1/(2N)\) before scaling. Hence for each \(Y\) only \(O_b(1)\) choices of \(X\) are affected by the diagonal or by being too near a binade boundary: \(x/y\) is increasing in \(X\) with step \(1/Y\ge1/(bN)\). The exceptional pairs can be discarded throughout the argument at a total cost of \(O_b(N^{-1})\) in probability. In particular, any ties at a change of binade are included in this allowance.
+
+For fixed \(Y,c\), split the corresponding contiguous \(X\)-interval at \(|V-U|=1\); at most one \(X\) realizes equality unless \(\delta=0\), in which case there is no split or discrepancy. When \(|V-U|>1\), disagreement is automatic, because a nearest integer cell has width at most one. When \(|V-U|<1\), monotonicity of rounding and spacing of the half-integer boundaries imply
+\[
+ {\bf 1}_{\operatorname{rn}(V)\ne\operatorname{rn}(U)}
+      = \operatorname{sgn}(\delta)\,(\operatorname{rn}(V)-\operatorname{rn}(U)).
+\]
+Define \(e(t)=\operatorname{rn}(t)-t\). The main term is \(|V-U|\); the residual is \(\operatorname{sgn}(\delta)\) times \(e(V)-e(U)\). The function \(e\) is of bounded variation and has mean zero on its period two, including the convention at the two tie points. Thus, apart from one further exceptional index per divisor and binade when \(|V-U|=1\), the mismatch indicator is \(\min(1,(c/b)x|\delta|)\) plus a residual supported where \(|V-U|<1\). For each divisor this support is a contiguous interval on either side of the diagonal, up to the discarded boundary indices.
+
+\section{Controlling the rounding phases}
+I use the absolute form of the Erd\H{o}s--Tur\'an discrepancy inequality \cite{KN}: for \(L\) points \(z_\ell\) modulo one, the largest difference between the count in an interval and \(L\) times its length is
+\[
+ O\left(\frac{L}{H}+
+       \sum_{h=1}^H\frac1h\left|\sum_\ell e^{2\pi i h z_\ell}\right|\right).
+\]
+Interval endpoints may be included or excluded by taking limits. The same bound, times the total variation, controls the sum of any mean-zero bounded-variation periodic function. This follows by integration by parts of the signed counting function, or by first treating a linear combination of interval indicators.
+
+\paragraph{Rounding the two quotient operands.}
+For a contiguous \(X\)-interval, apply this inequality to \(U/2\) and \(V/2\). Their slopes are \(\alpha=cN/(2Y)\) and \(\widetilde\alpha=cJ/(2bN)\), differing by \(O_b(1/N)\). For either slope \(\beta\), the absolute exponential sum is bounded by
+\[
+ \min\{O_b(N),\,O(1/\|h\beta\|)\},
+\]
+where \(\|\cdot\|\) denotes distance to the nearest integer; the first bound applies at exact resonance. Uniformly for \(1\le h\le\sqrt N\) and \(0<\eta\le1/2\),
+\[
+ \#\{Y:\|h\beta(Y)\|\le\eta\}=O_b(N\eta+h).
+\]
+Indeed the monotone exact slope \(h\alpha(Y)\) spans \(O_b(h)\) integer neighborhoods and its successive values are separated by \(\gg_b h/N\). Each neighborhood thus contributes \(O_b(1+N\eta/h)\) samples. Replacing the slope by \(h\widetilde\alpha\) only enlarges the neighborhood by \(O_b(h/N)\). On a dyadic shell \(2^j/N<\|h\beta\|\le 2^{j+1}/N\), the bound summed over \(Y\) is \(O_b((N/2^j)(2^{j+1}+h))\). Including the innermost shell and summing over \(O(\log N)\) shells gives \(O_b(N\log N+Nh)\). The estimate is independent of the chosen contiguous \(X\)-interval, even when the interval depends on \(Y\).
+
+Summing discrepancy over \(Y\), dividing by \(((b-1)N)^2\), and taking \(H=\lfloor\sqrt N\rfloor\) gives
+\[
+ O_b\left(H^{-1}+\frac{\log N\log(H+1)+H}{N}\right)
+   =O_b(N^{-1/2}).
+\]
+Applying the bounded-variation estimate to \(e(2z)\), with the finitely many intervals from the previous section, controls the residual uniformly. In particular no independence of the errors in \(U\) and \(V\) is assumed.
+
+\paragraph{The reciprocal phase.}
+For \(1\le h\le\sqrt N\), the phase \(hA(Y)\) has consecutive differences
+\[
+ -\frac{hbN^2}{Y(Y+1)}.
+\]
+These are monotone, span \(O_b(h)\) integers, and are separated successively by \(\asymp_b h/N\). For sufficiently large \(N\), choose \(\eta=\sqrt{h/N}\le1/2\). Then there are \(O_b(N\eta+h)\) differences within \(\eta\) of an integer. Delete their endpoints, at that cost. On each remaining interval between two consecutive near-integer zones, the differences range monotonically inside \([q+\eta,q+1-\eta]\) for some integer \(q\). If a discrete step jumps between zones, split the interval there. There are \(O_b(h)\) intervals.
+
+For completeness, on one such interval a first-difference summation bound \(O(1/\eta)\) follows by telescoping: write \(z_j=e^{2\pi i hA(j)}\), \(\Delta_j=h(A(j+1)-A(j))\), and \(z_j=(z_{j+1}-z_j)/(e^{2\pi i\Delta_j}-1)\). Summation by parts bounds the sum by the endpoint magnitudes and variation of \(1/(e^{2\pi i\Delta}-1)\). Its real part is constant and its imaginary part is a monotone multiple of \(\cot(\pi\Delta)\), so these bounds are \(O(1/\eta)\). Endpoints of the requested \(Y\)-interval only change the same bound by a constant.
+
+It follows that, uniformly over contiguous intervals \(J_0\) of divisor numerators,
+\[
+ \left|\sum_{Y\in J_0} e^{2\pi i h A(Y)}\right|
+   = O_b(N\eta+h+h/\eta)=O_b(\sqrt{hN}).
+\]
+The estimate holds also for the negative frequencies by complex conjugation.
+
+\paragraph{Averaging a continuous function of the reciprocal phase.}
+For each fixed \(X\) and each side of the binade split, put \(\lambda=cx/b\). The function
+\[
+  g_\lambda(t)=\min\{1,\lambda\dist(t,\mathbb Z)\}
+\]
+is continuous and one-periodic. Its derivative is piecewise constant of total variation at most \(4\lambda\le4b\) on the circle. Two integrations by parts, the second in the Stieltjes sense, give
+\(\lvert\widehat g_\lambda(h)\rvert\le 4b/(2\pi h)^2\) for \(h\ne0\).
+The resulting Fourier series converges absolutely and uniformly, with truncation error \(O_b(1/H)\) at frequencies \(\lvert h\rvert>H\). Thus for the contiguous interval \(J_0\) of \(Y\)'s on the chosen side and \(H=\lfloor\sqrt N\rfloor\),
+\[
+ \sum_{Y\in J_0} g_\lambda(A(Y))
+ = |J_0|\widehat g_\lambda(0)
+   + O_b\!\left(\frac{N}{H}+\sqrt N\sum_{h=1}^H h^{-3/2}\right)
+ = |J_0|\widehat g_\lambda(0)+O_b(\sqrt N).
+\]
+The bound is uniform in \(X\). Summing over \(X\) and dividing by the number of ordered pairs introduces an error \(O_b(N^{-1/2})\). This averages the reciprocal phase against uniform measure without inferring independence between the two roundings. If \(t\) is uniform modulo one, \(\dist(t,\mathbb Z)\) has density \(2\) on \([0,1/2]\), so
+\[
+  \widehat g_a(0)=\phi(a)=
+  \begin{cases}
+  a/4,&0\le a\le2,\\
+  1-1/a,&a\ge2.
+  \end{cases}
+\]
+For fixed \(X\), there are \(bN-1-X\) divisors with \(Y>X\), and \(X-N\) divisors with \(Y<X\). In the first case \(\lambda=x\); in the second \(\lambda=x/b\le1\). Dividing by the total number of pairs therefore leaves, up to \(O_b(N^{-1/2})\), the Riemann sum
+\[
+ \frac{1}{(b-1)^2 N}\sum_{X=N}^{bN-1}
+ \left[(b-x)\phi(x)+(x-1)\phi(x/b)\right].
+\]
+The summand is Lipschitz on \([1,b]\), so replacing the sum by an integral costs \(O_b(N^{-1})\). Consequently
+\[
+ C_b=\frac{1}{(b-1)^2}\int_1^b
+        \left[(b-x)\phi(x)+\frac{(x-1)x}{4b}\right]dx.
+\]
+Integrating on \([1,2]\) and \([2,b]\) yields Theorem~\ref{thm:main}. For \(b=2\), the two terms are \(\frac14\int_1^2x(2-x)\,dx=\frac16\) and \(\frac18\int_1^2x(x-1)\,dx=\frac5{48}\). Their sum is \(13/48\).
+
+\section{Exact finite counts in radix two}
+The binary finite model permits a stronger statement than the \(O_b(N^{-1})\) boundary allowance used above. When \(X\ne Y\), the error between the product before the last rounding and the direct quotient is strictly below \(1/(2N)\), whereas the direct quotient is at least \(1/Y>1/(2N)\) from \(1\). There is therefore no crossing of that boundary. The outer bounds \(1/2\) and \(2\) follow directly from \(N\le J\le 2N\) and \(N\le X<2N\). Both operands therefore use the same local spacing away from the diagonal. Thus the off-diagonal integer formulas for \(U,V\) apply exactly. On the diagonal, the direct quotient equals \(1\). The multiply path rounds to \(1\) unless it lies strictly below \(1-1/(4N)\); the threshold just above \(1\) is \(1+1/(2N)\), and it is never reached. The lower tie rounds to \(1\) because \(N\) is even. Writing \(E=JY-2N^2\), the diagonal mismatch indicator is \({\bf1}_{2E<-N}\).
+
+For one fixed divisor \(Y\), on each of the two integer intervals \(X<Y\) and \(X>Y\), the sign of \(V-U\) is fixed and its magnitude is less than one. Thus the number of discrepancies on that interval equals
+\[
+  \left|\sum_X\operatorname{rn}(V)-\sum_X\operatorname{rn}(U)\right|.
+\]
+To evaluate either sum in logarithmically many integer arithmetic steps, use
+\[
+ \operatorname{rn}\left(\frac{aX}{d}\right)=
+   \left\lfloor\frac{2aX+d}{2d}\right\rfloor
+       -{\bf1}_{2aX\equiv d\pmod{4d}}.
+\]
+The congruence corrects exactly the ties rounded up by the floor expression when the lower integer is even. In radix two the direct quotient and reciprocal cannot be midpoints \cite{BMRsup,DAEM24}; the multiplied operand can, as the precision-four example illustrates. One linear congruence, solved by the extended Euclidean algorithm, counts the corrections in the interval. The floor sum uses the standard Euclidean recurrence: remove the integer parts of the slope and intercept by reducing their numerators modulo the positive denominator, then count lattice points by interchanging the two axes. Explicitly for \(\sum_{x=0}^{n-1}\lfloor(ax+b)/m\rfloor\), after removing multiples of \(m\) in \(a,b\), stop if \(an+b<m\); otherwise replace \(n,b\) by the quotient and remainder of \(an+b\) by \(m\), and interchange \(m,a\). The removed contributions are \(n(n-1)\lfloor a/m\rfloor/2+n\lfloor b/m\rfloor\). The positive denominators decrease in the Euclidean step.
+
+A divisor numerator \(Y\) is safe in this model if and only if both sums of discrepancies and the diagonal indicator vanish. An exact integer scan over every \(Y\) yields:
+\[
+\begin{array}{cl}
+\toprule
+p & \text{safe normalized divisor numerators }Y\\
+\midrule
+13 & 4096,\ 4411,\ 4551,\ 4915\\
+24 & 8388608,\ 9831833,\ 9925993,\ 10437559,\ 10610063,\\[-2pt]
+   & 11230937,\ 11686455\\
+\bottomrule
+\end{array}
+\]
+The divisor significand is \(Y/2^{p-1}\), not \(Y\) itself. The same precision-24 scan counts \(19{,}061{,}267{,}818{,}306\) mismatches among \(70{,}368{,}744{,}177{,}664\) pairs, or about \(27.08769\%\). The row at precision 24 enumerates all \(8{,}388{,}608\) positive normalized divisor significands for the modeled precision. For the safe-divisor list, a prescreen rejects a divisor only if the integer rounding formulas exhibit a mismatch at a tested dividend. The total mismatch count uses every divisor, with the prescreen disabled. The algorithm agrees with direct enumeration at precision 12, and precision 13 reproduces Table~2 of the supplement \cite{BMRsup}. This is not a classification of IEEE operations in the presence of underflow, overflow, subnormals, mixed precisions, or a wider intermediate rounding mode.
+
+\section*{Reproducibility and scope}
+The companion file \texttt{ReciprocalRounding.lean} builds with Lean 4.36.0. Its verified statements are listed below.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Rounding and error & \texttt{rn\_neighbors}, \texttt{rn\_half\_even},\\
+ & \texttt{rn\_error}\\
+Binary off-diagonal formulas & \texttt{lowerGridCounters},\\
+ & \texttt{upperGridCounters}\\
+Integer floor correction & \texttt{floorWithCorrection}\\
+Small grids and arithmetic & \texttt{smallGrid},\\
+ & \texttt{fourDivisorsArithmetic},\\
+ & \texttt{binaryPolynomialArithmetic}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Theorem~\ref{thm:main}, the analytic estimates, the diagonal rule, and the full precision-24 classification are proved or computed outside Lean. The supplied C++ program uses integer arithmetic to reproduce the finite table. Run \texttt{./check.sh} to reproduce the Lean audit and finite counts.
+
+\section*{AI Usage Declaration}
+I used GPT-6.3 Astra (OpenAI) for literature search, proof exploration and checking, drafting and editing, and preparation of the finite verification code.
+
+\begin{thebibliography}{9}
+\bibitem{BMR04}
+N. Brisebarre, J.-M. Muller, and S. K. Raina,
+\emph{Accelerating correctly rounded floating-point division when the divisor is known in advance},
+IEEE Trans. Comput. \textbf{53} (2004), no.~8, 1069--1072.
+\href{https://doi.org/10.1109/TC.2004.37}{doi:10.1109/TC.2004.37}.
+\href{https://perso.ens-lyon.fr/jean-michel.muller/DivIEEETC-aug04.pdf}{Authors' manuscript}.
+\bibitem{BMRsup}
+N. Brisebarre, J.-M. Muller, and S. K. Raina, supplementary material for \cite{BMR04}.
+\href{https://perso.ens-lyon.fr/jean-michel.muller/supplementary_117197.pdf}{Supplement}.
+\bibitem{HRTZ03}
+G. Hanrot, J. Rivat, G. Tenenbaum, and P. Zimmermann,
+\emph{Density results on floating-point invertible numbers},
+Theor. Comput. Sci. \textbf{291} (2003), no.~2, 135--141.
+\href{https://doi.org/10.1016/S0304-3975(02)00222-0}{doi:10.1016/S0304-3975(02)00222-0}.
+\bibitem{BMP24}
+N. Brisebarre, J.-M. Muller, and J. Picot,
+\emph{Error in ulps of the multiplication or division by a correctly-rounded function or constant in binary floating-point arithmetic},
+IEEE Trans. Emerg. Topics Comput. \textbf{12} (2024), no.~2, 656--666.
+\href{https://doi.org/10.1109/TETC.2023.3294986}{doi:10.1109/TETC.2023.3294986}.
+\bibitem{DAEM24}
+L. M. Dutton, C. K. Anand, R. Enenkel, and S. M. M\"uller,
+\emph{Inexactness and correction of floating-point reciprocal, division and square root},
+2024, \href{https://arxiv.org/abs/2404.00387}{arXiv:2404.00387}.
+\bibitem{KN}
+L. Kuipers and H. Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, New York, 1974.
+\end{thebibliography}
+\end{document}
